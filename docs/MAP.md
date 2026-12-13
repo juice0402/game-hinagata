@@ -22,7 +22,7 @@
 | src/core/loop.js（43） | ゲームの時間（1/60秒・1回0.1秒まで）・pause・freeze・step |
 | src/core/scene.js（44） | 場面：addScene・go（1つずつ）・sinceChange |
 | src/core/guard.js（53） | 連打の守り：act（ボタン）・busy（5秒でほどける） |
-| src/core/wallet.js（49） | お金：add・spend・grant（1回だけのごほうび） |
+| src/core/wallet.js（66） | お金：add・spend・grant（ずっと1回だけ・印は消さない）・grantRun（1回の遊びの結果・新しい50こだけ） |
 | src/core/save.js（114） | セーブ：load・markDirty・flush・saveNow・saveOpt・resetAll・snap・awayMs |
 | src/core/shape.js（38） | セーブの形の道具：int・num・bool・str・list・map・clean・fresh |
 | src/core/input.js（103） | 操作：bindInput（tap・stick・swipe）・classify・releaseAll |

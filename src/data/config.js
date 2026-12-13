@@ -15,4 +15,6 @@ export const CONFIG = {
   afterChangeMs: 250,        // 画面を切りかえたあと、ボタンを受けない間
   busyTimeoutMs: 5000,       // 処理中の印が自動でほどけるまで
   maxCoin: 999999999,        // お金の上限
+  grantMax: 10000,           // ずっと1回だけのごほうびの印の上限（wallet.grant。届いたら新しい id は受けない）
+  runKeep: 50,               // 1回の遊びの結果の印を残す数（wallet.grantRun）
 };
