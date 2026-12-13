@@ -49,6 +49,11 @@ def serve():
     return srv
 
 
+async def page_errors(pg, tag):
+    """__hina.errors() のうち、エラーの行だけ（warn＝知らせは数えない）"""
+    return [f'{tag}: {e}' for e in await pg.evaluate('() => __hina.errors()') if ' error ' in e]
+
+
 async def launch(p, webkit):
     if webkit:
         return await p.webkit.launch()
@@ -83,7 +88,7 @@ async def main(scenes, sizes, webkit, steps, out, strict):
                 w, h = SIZES[key] if key in SIZES else tuple(int(n) for n in key.split('x'))
                 pg = await open_page(b, port, s, w, h, steps, errs)
                 r = await pg.evaluate(CHECK)
-                errs += [f'{s} {w}x{h}: {e}' for e in await pg.evaluate('() => __hina.errors()') if ' error ' in e]
+                errs += await page_errors(pg, f'{s} {w}x{h}')
                 f = out / f'{s}-{w}x{h}.png'; await pg.screenshot(path=str(f)); await pg.close()
                 if r['rotate']:
                     notes.append(f'{s} {w}x{h}：「縦にしてね」の札')

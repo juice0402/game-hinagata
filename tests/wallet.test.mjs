@@ -55,3 +55,49 @@ test('grant：fn がエラーなら印を残さない（もう一度もらえる
   assert.equal(grant('run-2', () => { throw new Error('x'); }), false);
   assert.equal(grant('run-2', () => {}), true);
 });
+
+test('add(0) を呼んだら足さない', () => {
+  fresh();
+  assert.equal(add(0), false);
+  assert.equal(coin(), 0);
+});
+
+test('spend(0) を呼んだら引かない', () => {
+  fresh(); add(5);
+  assert.equal(spend(0), false);
+  assert.equal(coin(), 5);
+});
+
+test('spend にマイナスや NaN を渡したら引かない', () => {
+  fresh(); add(5);
+  assert.equal(spend(-1), false);
+  assert.equal(spend(NaN), false);
+  assert.equal(coin(), 5);
+});
+
+test('spend に give がなくてもお金を引く', () => {
+  fresh(); add(5);
+  assert.equal(spend(2), true);
+  assert.equal(coin(), 3);
+});
+
+test('grant の id が長すぎたら受けない', () => {
+  fresh();
+  assert.equal(grant('a'.repeat(65), () => add(1)), false);
+  assert.equal(coin(), 0);
+});
+
+test('grant の id に使えない字があったら受けない', () => {
+  fresh();
+  assert.equal(grant('bad id!', () => add(1)), false);
+  assert.equal(coin(), 0);
+});
+
+test('grant の印が500をこえたら古い方から消す', () => {
+  fresh();
+  for (let i = 0; i < 501; i++) assert.equal(grant(`reward-${i}`), true);
+  assert.equal(data.got['reward-0'], undefined);
+  assert.equal(data.got['reward-1'], 1);
+  assert.equal(data.got['reward-500'], 1);
+  assert.equal(Object.keys(data.got).length, 500);
+});
