@@ -1,9 +1,9 @@
-// 見本：結果の場面。ごほうびは grant(runId) で1回だけ（連打・二重に入っても・開きなおしても2回入らない）
+// 見本：結果の場面。ごほうびは grantRun(runId) で1回だけ（連打・二重に入っても・開きなおしても2回入らない）
 import { ACH, REVIEW_AT, TEXT, shareText } from '../data/game.js';
 import { go } from '../core/scene.js';
 import { act } from '../core/guard.js';
 import { data } from '../core/save.js';
-import { add, grant } from '../core/wallet.js';
+import { add, grantRun } from '../core/wallet.js';
 import { bgm } from '../core/sound.js';
 import { achieve, score, review, share, inApp, openRanking } from '../core/app.js';
 
@@ -19,7 +19,7 @@ export function resultScene(el) {
     enter(p) {
       const got = Number.isFinite(p.got) ? Math.max(0, Math.trunc(p.got)) : 25;
       const best = got > data.best;
-      const first = grant(p.runId || 'run-sample', () => { data.plays += 1; add(got); });
+      const first = grantRun(p.runId || 'run-sample', () => { data.plays += 1; add(got); });
       score(got);
       achieve(ACH.first);
       if (got >= 50) achieve(ACH.coin50);

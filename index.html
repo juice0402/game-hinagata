@@ -205,6 +205,8 @@ const CONFIG = {
   afterChangeMs: 250,        // 画面を切りかえたあと、ボタンを受けない間
   busyTimeoutMs: 5000,       // 処理中の印が自動でほどけるまで
   maxCoin: 999999999,        // お金の上限
+  grantMax: 10000,           // ずっと1回だけのごほうびの印の上限（wallet.grant。届いたら新しい id は受けない）
+  runKeep: 50,               // 1回の遊びの結果の印を残す数（wallet.grantRun）
 };
 return { CONFIG };
 })();
@@ -284,10 +286,12 @@ return { int, num, bool, str, list, map, clean, fresh };
 })();
 // src/data/save-shape.js
 __m["src/data/save-shape.js"] = (function () {
+const { CONFIG } = __m["src/data/config.js"];
 const { int, bool, str, map } = __m["src/core/shape.js"];
 const SAVE_SHAPE = {
   wallet: { coin: int(0, 999999999) },   // お金（wallet.js だけが足し引きする）
-  got: map(int(0, 1), 500),              // 1回だけのごほうびの印（wallet.grant）
+  got: map(int(0, 1), CONFIG.grantMax),  // ずっと1回だけのごほうびの印（wallet.grant・消さない）
+  runs: map(int(0, 1), CONFIG.runKeep),  // 1回の遊びの結果の印（wallet.grantRun・新しい方だけ残す）
   ach: map(int(0, 1), 100),              // 取った実績（app.achieve）
   best: int(0, 999999999),               // 最高記録
   plays: int(0, 999999999),              // 遊んだ回数
@@ -972,6 +976,7 @@ const { CONFIG } = __m["src/data/config.js"];
 const { data, markDirty } = __m["src/core/save.js"];
 const { note } = __m["src/core/log.js"];
 const whole = (n) => (typeof n === 'number' && Number.isFinite(n) ? Math.trunc(n) : 0);
+const okId = (id) => /^[\w-]{1,64}$/.test(String(id));
 function coin() { return data.wallet.coin; }
 function add(n) {
   n = whole(n);
@@ -992,22 +997,33 @@ function spend(n, give) {
   markDirty();
   return true;
 }
-function granted(id) { return data.got[id] === 1; }
-function grant(id, fn) {
-  if (!/^[\w-]{1,64}$/.test(String(id))) { note('error', `grant の id が使えない：${id}`); return false; }
-  if (data.got[id] === 1) return false;
-  data.got[id] = 1;
+function once(marks, id, fn, what) {
+  if (!okId(id)) { note('error', `${what} の id が使えない：${id}`); return false; }
+  if (marks[id] === 1) return false;
+  marks[id] = 1;
   try { if (fn) fn(); } catch (e) {
-    delete data.got[id];
-    note('error', `ごほうび ${id}：${e && e.message}`);
+    delete marks[id];
+    note('error', `${what} ${id}：${e && e.message}`);
     return false;
   }
-  const keys = Object.keys(data.got);
-  if (keys.length > 500) for (const k of keys.slice(0, keys.length - 500)) delete data.got[k];
   markDirty();
   return true;
 }
-return { coin, add, spend, granted, grant };
+function granted(id) { return data.got[id] === 1; }
+function grant(id, fn) {
+  if (data.got[id] !== 1 && Object.keys(data.got).length >= CONFIG.grantMax) {
+    note('error', `ごほうびの印が ${CONFIG.grantMax} こになったので、新しい id は受けない：${id}`);
+    return false;
+  }
+  return once(data.got, id, fn, 'ごほうび');
+}
+function grantRun(id, fn) {
+  const ok = once(data.runs, id, fn, '結果のごほうび');
+  const keys = Object.keys(data.runs);
+  if (keys.length > CONFIG.runKeep) for (const k of keys.slice(0, keys.length - CONFIG.runKeep)) delete data.runs[k];
+  return ok;
+}
+return { coin, add, spend, granted, grant, grantRun };
 })();
 // src/core/dev.js
 __m["src/core/dev.js"] = (function () {
@@ -1318,7 +1334,7 @@ const { ACH, REVIEW_AT, TEXT, shareText } = __m["src/data/game.js"];
 const { go } = __m["src/core/scene.js"];
 const { act } = __m["src/core/guard.js"];
 const { data } = __m["src/core/save.js"];
-const { add, grant } = __m["src/core/wallet.js"];
+const { add, grantRun } = __m["src/core/wallet.js"];
 const { bgm } = __m["src/core/sound.js"];
 const { achieve, score, review, share, inApp, openRanking } = __m["src/core/app.js"];
 function resultScene(el) {
@@ -1333,7 +1349,7 @@ function resultScene(el) {
     enter(p) {
       const got = Number.isFinite(p.got) ? Math.max(0, Math.trunc(p.got)) : 25;
       const best = got > data.best;
-      const first = grant(p.runId || 'run-sample', () => { data.plays += 1; add(got); });
+      const first = grantRun(p.runId || 'run-sample', () => { data.plays += 1; add(got); });
       score(got);
       achieve(ACH.first);
       if (got >= 50) achieve(ACH.coin50);

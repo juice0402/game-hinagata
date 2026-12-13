@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fakeStorage } from './helpers.mjs';
 import { CONFIG } from '../src/data/config.js';
 import { load, data } from '../src/core/save.js';
-import { add, spend, grant, coin } from '../src/core/wallet.js';
+import { add, spend, grant, grantRun, coin } from '../src/core/wallet.js';
 
 const fresh = () => { globalThis.localStorage = fakeStorage(); load(); };
 
@@ -93,11 +93,33 @@ test('grant の id に使えない字があったら受けない', () => {
   assert.equal(coin(), 0);
 });
 
-test('grant の印が500をこえたら古い方から消す', () => {
+test('grant の印は消えない（たくさんもらっても、前の id はもう一度もらえない）', () => {
   fresh();
-  for (let i = 0; i < 501; i++) assert.equal(grant(`reward-${i}`), true);
-  assert.equal(data.got['reward-0'], undefined);
-  assert.equal(data.got['reward-1'], 1);
-  assert.equal(data.got['reward-500'], 1);
-  assert.equal(Object.keys(data.got).length, 500);
+  for (let i = 0; i < 600; i++) assert.equal(grant(`reward-${i}`), true);
+  assert.equal(grant('reward-0', () => add(1)), false);
+  assert.equal(coin(), 0);
+  assert.equal(Object.keys(data.got).length, 600);
+});
+
+test('grant の印が grantMax に届いたら、新しい id は受けない（前の id も2回入らない）', () => {
+  const max = CONFIG.grantMax;
+  CONFIG.grantMax = 3;
+  try {
+    fresh();
+    for (const id of ['a', 'b', 'c']) assert.equal(grant(id), true);
+    assert.equal(grant('d', () => add(1)), false);
+    assert.equal(grant('a', () => add(1)), false);
+    assert.equal(coin(), 0);
+  } finally { CONFIG.grantMax = max; }
+});
+
+test('grantRun：同じ結果は1回だけ・印は新しい方から runKeep こだけ残す', () => {
+  fresh();
+  assert.equal(grantRun('run-1', () => add(5)), true);
+  assert.equal(grantRun('run-1', () => add(5)), false);
+  assert.equal(coin(), 5);
+  for (let i = 2; i <= CONFIG.runKeep + 5; i++) grantRun(`run-${i}`);
+  assert.equal(Object.keys(data.runs).length, CONFIG.runKeep);
+  assert.equal(data.runs[`run-${CONFIG.runKeep + 5}`], 1);
+  assert.equal(data.runs['run-1'], undefined);
 });

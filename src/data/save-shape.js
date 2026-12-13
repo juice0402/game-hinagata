@@ -1,10 +1,13 @@
 // セーブの形（型・範囲・既定の値）。ここにない項目は読みこむときに捨てる
-// 形を変えるときは config.js の saveVersion を1つ上げ、save-migrate.js に移しかえを足し、tests/fixtures に前の版のセーブを置く
+// 項目を足すだけなら版はそのまま（前のセーブには既定の値で入る）。名前や意味を変える・消すときは config.js の saveVersion を1つ上げ、
+// save-migrate.js に移しかえを足し、tests/fixtures に前の版のセーブを置く
+import { CONFIG } from './config.js';
 import { int, bool, str, map } from '../core/shape.js';
 
 export const SAVE_SHAPE = {
   wallet: { coin: int(0, 999999999) },   // お金（wallet.js だけが足し引きする）
-  got: map(int(0, 1), 500),              // 1回だけのごほうびの印（wallet.grant）
+  got: map(int(0, 1), CONFIG.grantMax),  // ずっと1回だけのごほうびの印（wallet.grant・消さない）
+  runs: map(int(0, 1), CONFIG.runKeep),  // 1回の遊びの結果の印（wallet.grantRun・新しい方だけ残す）
   ach: map(int(0, 1), 100),              // 取った実績（app.achieve）
   best: int(0, 999999999),               // 最高記録
   plays: int(0, 999999999),              // 遊んだ回数

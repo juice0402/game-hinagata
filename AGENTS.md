@@ -6,5 +6,5 @@
 - 確かめ：`npm test`（ブラウザなし）・`node tools/build.mjs --check`・`python3 tools/shot.py --sizes all`（playwright があるとき）
 - 開く所：`index.html?scene=title`（title・play・result・shop・settings。セーブを読まない・書かない）。`?dev=1` は調べる道具
 - 道具とページの約束は window.__hina（docs/MAP.md の「道具との約束」）
-- 連打の守りは src/core/guard.js（act・busy）・お金とごほうびは src/core/wallet.js（spend・grant）・場面の切りかえは src/core/scene.js（go）。これを通らない所を見つけたら報告する
+- 連打の守りは src/core/guard.js（act・busy）・お金とごほうびは src/core/wallet.js（spend・grant・grantRun）・場面の切りかえは src/core/scene.js（go）。これを通らない所を見つけたら報告する
 - 決まり：絵と音は src/data/media.js の表から（A か C）・お金はゲームの中で遊んでためる物だけ（運で増えるしくみなし）・ほかのゲームの名前や「〇〇風」を書かない
