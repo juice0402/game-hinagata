@@ -46,10 +46,13 @@
 | src/game/result.js・shop.js・settings.js | 見本：結果（grant）・お店（spend）・設定（音・権利表記・最初から） |
 | src/game/game.css | 見本の見た目 |
 | tools/build.mjs（197） | ビルド |
-| tools/shot.py（127） | スクショと見た目の点検（道具の見本） |
+| tools/shot.py（132） | スクショと見た目の点検（道具の見本・serve・launch・open_page・page_errors をほかの道具も使う） |
+| tools/mash.py | 連打：でたらめにさわる → 動いているか・セーブの数・最初の場面にもどれるか（`python3 tools/mash.py 20`） |
+| tools/savecheck.py | セーブ：開きなおし・前の版（tests/fixtures）・こわれたセーブ |
+| tools/perf.py | 重さ：場面ごとの起動・fps・長い処理・DOM の数・出口の大きさ |
 | tools/new-game.mjs | 新しいゲームの名前の入れかえ |
 | tools/release/tag_releases.py | RELEASES.md の版にタグ |
-| tests/*.test.mjs | npm test（save・wallet・guard・input・build）。tests/helpers.mjs はにせの localStorage とボタン |
+| tests/*.test.mjs | npm test（shape・save・wallet・guard・input・build・78こ）。tests/helpers.mjs はにせの localStorage とボタン |
 | tests/fixtures/save-v1.json | 前の版のセーブ（移しかえの確かめ） |
 | docs/kobo/ | App Store 用の見本：app.sample.json（【ios】が写す）・gamecenter.sample.json |
 

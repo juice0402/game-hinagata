@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fakeStorage } from './helpers.mjs';
 import { CONFIG } from '../src/data/config.js';
 import { MIGRATE } from '../src/data/save-migrate.js';
-import { load, data, opt, saveNow, saveKey, resetAll, awayMs, saveOpt } from '../src/core/save.js';
+import { load, data, opt, saveNow, saveKey, resetAll, awayMs, saveOpt, markDirty } from '../src/core/save.js';
 
 const K = () => saveKey();
 const put = (obj) => JSON.stringify({ v: CONFIG.saveVersion, at: 1, data: obj });
@@ -107,4 +107,100 @@ test('留守の時間：時計が戻ってもマイナスにならない・上�
   globalThis.localStorage = fakeStorage({ [K()]: put({ lastAt: 1 }) });
   load({ now: 1e12 });
   assert.equal(awayMs(), CONFIG.offlineMaxHours * 3600e3);
+});
+
+test('opt にこわれた値があったら既定の値にそろえる', () => {
+  globalThis.localStorage = fakeStorage({ [`${CONFIG.id}.opt`]: JSON.stringify({ bgm: '大', se: -1, mute: 'はい' }) });
+  load();
+  assert.equal(typeof opt.bgm, 'number');
+  assert.equal(typeof opt.se, 'number');
+  assert.equal(typeof opt.mute, 'boolean');
+});
+
+test('wallet が字・null・配列だったら既定の値にそろえる', () => {
+  for (const wallet of ['x', null, []]) {
+    globalThis.localStorage = fakeStorage({ [K()]: put({ wallet }) });
+    load();
+    assert.deepEqual(data.wallet, { coin: 0 });
+  }
+});
+
+test('data が null や配列の JSON でも新しく始める', () => {
+  for (const value of [null, []]) {
+    globalThis.localStorage = fakeStorage({ [K()]: JSON.stringify({ v: CONFIG.saveVersion, at: 1, data: value }) });
+    load();
+    assert.equal(data.wallet.coin, 0);
+  }
+});
+
+test('前の版のキーがこわれていたら .broken に写して新しく始める', () => {
+  const v = CONFIG.saveVersion;
+  CONFIG.saveVersion = v + 1;
+  try {
+    const key = saveKey(v), s = fakeStorage({ [key]: '{broken' });
+    globalThis.localStorage = s;
+    assert.equal(load(), 'broken');
+    assert.equal(s.getItem(`${key}.broken`), '{broken');
+    assert.equal(data.wallet.coin, 0);
+  } finally { CONFIG.saveVersion = v; }
+});
+
+test('MIGRATE がない版からは移しかえず新しく始める', () => {
+  const v = CONFIG.saveVersion;
+  CONFIG.saveVersion = v + 1;
+  try {
+    globalThis.localStorage = fakeStorage({ [saveKey(v)]: put({ wallet: { coin: 8 } }) });
+    assert.equal(load(), 'broken');
+    assert.equal(data.wallet.coin, 0);
+  } finally { CONFIG.saveVersion = v; }
+});
+
+test('2版とぶときは順に2回移しかえる', () => {
+  const v = CONFIG.saveVersion;
+  CONFIG.saveVersion = v + 2;
+  MIGRATE[v] = (d) => ({ ...d, wallet: { coin: d.wallet.coin + 2 } });
+  MIGRATE[v + 1] = (d) => ({ ...d, wallet: { coin: d.wallet.coin * 3 } });
+  try {
+    globalThis.localStorage = fakeStorage({ [saveKey(v)]: put({ wallet: { coin: 4 } }) });
+    assert.equal(load(), 'migrated');
+    assert.equal(data.wallet.coin, 18);
+  } finally {
+    CONFIG.saveVersion = v;
+    delete MIGRATE[v]; delete MIGRATE[v + 1];
+  }
+});
+
+test('移しかえたら2つ前の版のキーは消える', () => {
+  const v = CONFIG.saveVersion;
+  CONFIG.saveVersion = v + 2;
+  MIGRATE[v] = (d) => d; MIGRATE[v + 1] = (d) => d;
+  try {
+    const old = saveKey(v), s = fakeStorage({ [old]: put({ wallet: { coin: 4 } }) });
+    globalThis.localStorage = s;
+    load();
+    assert.equal(s.getItem(old), null);
+  } finally {
+    CONFIG.saveVersion = v;
+    delete MIGRATE[v]; delete MIGRATE[v + 1];
+  }
+});
+
+test('resetAll で .broken と前の版も消して opt は残す', () => {
+  const s = fakeStorage({ [`${K()}.broken`]: 'x', [saveKey(CONFIG.saveVersion - 1)]: 'old', [`${CONFIG.id}.opt`]: JSON.stringify({ bgm: 20 }) });
+  globalThis.localStorage = s;
+  load(); resetAll();
+  assert.equal(s.getItem(`${K()}.broken`), null);
+  assert.equal(s.getItem(saveKey(CONFIG.saveVersion - 1)), null);
+  assert.ok(s.getItem(`${CONFIG.id}.opt`));
+});
+
+test('markDirty を何回呼んでも1秒の中に書くのは1回', async () => {
+  const s = fakeStorage();
+  let writes = 0, set = s.setItem;
+  s.setItem = (...args) => { writes++; set(...args); };
+  globalThis.localStorage = s;
+  load(); saveNow(); writes = 0;
+  markDirty(); markDirty(); markDirty();
+  await new Promise((ok) => setTimeout(ok, 1050));
+  assert.equal(writes, 1);
 });
