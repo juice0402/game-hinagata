@@ -54,7 +54,7 @@
 | docs/kobo/ | App Store 用の見本：app.sample.json（【ios】が写す）・gamecenter.sample.json |
 
 ## 道具との約束（window.__hina・src/core/hooks.js）
-ready・scenes()・scene()・go(名前, params)・freeze(true/false)・step(こま数)・fps()・snap()・saveNow()・saveStatus()・errors()
+ready・bootMs（起動の時間）・cfg（{ id, saveVersion, start }）・scenes()・scene()・go(名前, params)・freeze(true/false)・step(こま数)・fps()・snap()・saveNow()・saveStatus()・errors()
 - 開き方：`index.html?scene=<場面>&seed=7`（セーブを読まない・書かない）→ ready を待つ → freeze(true) → step(n)＝いつも同じ絵
 - 切りかえの直後 0.25 秒はボタンを受けない（連打の守り）。道具でボタンを押すときは、ready のあと 0.3 秒待つ
 
