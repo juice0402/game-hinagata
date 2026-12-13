@@ -52,7 +52,7 @@ function shot() {
 }
 addEventListener('hashchange', shot);
 
-const hooks = installHooks();
+const hooks = installHooks({ cfg: { id: CONFIG.id, saveVersion: CONFIG.saveVersion, start: CONFIG.start } });
 start();
 if (!shot()) {
   const first = fixed && names().includes(fixed) ? fixed : CONFIG.start;
@@ -60,4 +60,5 @@ if (!shot()) {
 }
 initDev(q.get('dev') === '1', !!window.__ARTIFACT);
 document.documentElement.classList.add('is-ready');
+hooks.bootMs = Math.round(performance.now());   // 起動にかかった時間（tools/perf.py が見る）
 hooks.ready = true;
