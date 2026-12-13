@@ -1,0 +1,20 @@
+# ひな形の版と使い方
+
+## 新しいゲームの始め方
+1. プロジェクトの claude/new-repo.md のリンクで、空のリポジトリを作ってもらう
+2. ひな形を写して名前を入れかえる
+```
+git clone --depth 1 https://github.com/juice0402/game-hinagata.git <リポジトリ名>
+cd <リポジトリ名> && rm -rf .git
+node tools/new-game.mjs <記号> "<名前>"
+node tools/build.mjs && npm test
+git init -b main && git add -A && git commit -m "ひな形 v<版> から始める"
+```
+3. add_repo でつないで push。見本の src/game/ と src/data/game.js は、最初の画面ができたら消す（setupGame と shotSave の形は残す）
+- new-game.mjs が入れかえる物：config.js の id と name・src/index.html の名前・CLAUDE.md（tools/new-game/CLAUDE.md から）・RELEASES.md の名前・docs/kobo の見本の id・package.json の名前。HINAGATA.md と tools/new-game/ は消す
+
+## ひな形の直し方
+- ひな形を直したら、下に版と1行。いまのゲームには自動で入らない（ほしい部品だけ、そのゲームのチャットが写す）
+
+## 版
+- v1.0・2026-12-13：はじめの形（ビルド・セーブ・操作・画面・音・連打の守り・アプリのつなぎ・shot.py・見本のゲーム）

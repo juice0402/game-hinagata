@@ -1,0 +1,11 @@
+{
+  "name": "game-hinagata",
+  "private": true,
+  "type": "module",
+  "description": "全ゲーム共通のひな形（2D・DOM の画面のゲームの土台）。外の部品なし（Node の標準だけ）",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
