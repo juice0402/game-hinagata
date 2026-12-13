@@ -137,6 +137,10 @@ export async function buildPage(root, { artifact = false } = {}) {
   let html = readFileSync(join(root, 'src/index.html'), 'utf8');
   for (const mark of ['<!-- @style -->', '<!-- @media -->', '<!-- @script -->']) if (!html.includes(mark)) fail(`src/index.html に ${mark} がない`);
   const safeJs = js.replace(/<\/script/gi, '<\\/script');
+  if (artifact) {   // 試しのページ（claude.ai の Artifact）だけの印：探すための説明と、端まで使う印
+    const search = `${CONFIG.name || 'ゲーム'}の試しのページ。スマホで遊べる小さなゲームで、タップして遊ぶ。設定とお店の画面もある。`;
+    html = html.replace(/<\/title>/, () => `</title>\n<meta name="claude:search" content="${search.replace(/"/g, '')}">\n<meta name="claude:viewport-fit-sides" content="cover">`);
+  }
   html = html.replace(/^<!doctype html>\n?/i, `<!doctype html>\n${HEAD}\n`)
     .replace('<!-- @style -->', () => `<style>\n${css}\n</style>`)
     .replace('<!-- @media -->', () => mediaTags)
