@@ -52,7 +52,7 @@
 | tools/perf.py | 重さ：場面ごとの起動・fps・長い処理・DOM の数・出口の大きさ |
 | tools/new-game.mjs | 新しいゲームの名前の入れかえ |
 | tools/release/tag_releases.py | RELEASES.md の版にタグ |
-| tests/*.test.mjs | npm test（shape・save・wallet・guard・input・build・78こ）。tests/helpers.mjs はにせの localStorage とボタン |
+| tests/*.test.mjs | npm test（shape・save・wallet・guard・input・build・sound・83こ）。tests/helpers.mjs はにせの localStorage とボタン |
 | tests/fixtures/save-v1.json | 前の版のセーブ（移しかえの確かめ） |
 | docs/kobo/ | App Store 用の見本：app.sample.json（【ios】が写す）・gamecenter.sample.json |
 
