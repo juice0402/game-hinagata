@@ -40,6 +40,8 @@ jobs:
         run: if [ -f tools/mash.py ]; then python3 tools/mash.py 20; fi
       - name: セーブ（tools/savecheck.py があるとき）
         run: if [ -f tools/savecheck.py ]; then python3 tools/savecheck.py; fi
+      - name: 向き（tools/muki.py があるとき・キーボードで高さがちぢんでも札が出ない）
+        run: if [ -f tools/muki.py ]; then python3 tools/muki.py; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
