@@ -26,7 +26,7 @@
 | src/core/save.js（114） | セーブ：load・markDirty・flush・saveNow・saveOpt・resetAll・snap・awayMs |
 | src/core/shape.js（38） | セーブの形の道具：int・num・bool・str・list・map・clean・fresh |
 | src/core/input.js（103） | 操作：bindInput（tap・stick・swipe）・classify・releaseAll |
-| src/core/screen.js（68） | 画面：initScreen・onResize・fitCanvas・reducedMotion・「縦にしてね」の札 |
+| src/core/screen.js（101） | 画面：initScreen・onResize・fitCanvas・reducedMotion・「縦にしてね」の札・字の欄にいる間は高さを止める（キーボードで向きを変えない） |
 | src/core/sound.js（171） | 音：initSound・unlock・se・bgm・setMute・setVolume（もどったら鳴らしなおす） |
 | src/core/art.js（55） | 絵と音のファイル：img・mediaBuffer・hasMedia（使うときに1枚ずつ） |
 | src/core/app.js（64） | アプリのつなぎ：haptic・share・review・score・achieve・openRanking・notify・data-gc |
@@ -49,6 +49,7 @@
 | tools/shot.py（132） | スクショと見た目の点検（道具の見本・serve・launch・open_page・page_errors をほかの道具も使う） |
 | tools/mash.py | 連打：でたらめにさわる → 動いているか・セーブの数・最初の場面にもどれるか（`python3 tools/mash.py 20`） |
 | tools/savecheck.py | セーブ：開きなおし・前の版（tests/fixtures）・こわれたセーブ |
+| tools/muki.py | 向き：キーボードで高さがちぢむ端末のふり（字の欄は道具が足す）→ 札が出ない・字が打てる・回したら札が出る |
 | tools/perf.py | 重さ：場面ごとの起動・fps・長い処理・DOM の数・出口の大きさ |
 | tools/new-game.mjs | 新しいゲームの名前の入れかえ |
 | tools/release/tag_releases.py | RELEASES.md の版にタグ |
